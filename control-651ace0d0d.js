@@ -1,0 +1,5 @@
+const $=s=>document.querySelector(s);
+const call=b=>fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json','x-admin-token':$('#tk').value},body:JSON.stringify(b)});
+$('#unlock').onclick=async()=>{$('#lmsg').textContent='Checking...';try{const r=await call({check:true});if(r.ok){$('#lock').hidden=true;$('#panel').hidden=false}else $('#lmsg').textContent=r.status===429?'Too many attempts. Try again later.':'Wrong token.'}catch(e){$('#lmsg').textContent='Network error.'}};
+$('#tk').addEventListener('keydown',e=>{if(e.key==='Enter')$('#unlock').click()});
+$('#go').onclick=async()=>{$('#msg').textContent='Saving...';try{const r=await call({mode:$('#mode').value,online:$('#on').value==='1',platform:$('#pl').value,title:$('#ti').value,artist:$('#ar').value,url:$('#ur').value});$('#msg').textContent=r.ok?'Saved.':(r.status===401?'Wrong token.':'Could not save (is Upstash set up?).')}catch(e){$('#msg').textContent='Network error.'}};

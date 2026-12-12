@@ -48,7 +48,7 @@
    ]
   },
   {
-   "source": "/admin",
+   "source": "/control-651ace0d0d",
    "headers": [
     {
      "key": "Cache-Control",

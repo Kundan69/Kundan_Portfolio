@@ -93,6 +93,7 @@ module.exports = async (req, res) => {
     let b;
     try { b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch (e) { return send(res, 400, { error: 'bad_json' }, nostore); }
     if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { error: 'bad_json' }, nostore);
+    if (b.check === true) return send(res, 200, { ok: true }, nostore); // lets the admin page verify the token before showing the form
     const url = clean(b.url, 300);
     const o = { mode: b.mode === 'auto' ? 'auto' : 'manual', online: b.online === true, platform: PLATFORMS.includes(b.platform) ? b.platform : 'Music', title: clean(b.title, 120), artist: clean(b.artist, 120), url: /^https:\/\//.test(url) ? url : '', updated: Date.now() };
     try { await rSet(o); } catch (e) { return send(res, 500, { error: 'store_not_configured' }, nostore); }
