@@ -1,91 +1,155 @@
-# Kundan Kumar Thakur: Portfolio (Case File)
+# Kundan Kumar Thakur: Portfolio ("Case File")
 
-Static site + ek chhota serverless API (`/api/status`) jo "Current state" section ko real banata hai.
+A single-page portfolio themed as a detective case file: a cork board, polaroid project cards and a live "Current state" panel. It is a static website plus one small serverless function. There is no database, no login and no npm dependency.
 
-## 1. Apni images daalo
-`assets/README.txt` padho. Sirf file rakhne se site apne aap use kar legi
-(`assets/me.jpg`, `assets/og.jpg`, `assets/projects/deeptrust.jpg`, `smart-delivery.jpg`, `jarvis.jpg`).
-File nahi hogi to built-in illustration dikhegi.
+**Live site:** https://kundan-portfolio-jet.vercel.app
 
-## 2. Deploy (Vercel, free)
-1. Folder ko GitHub repo me push karo.
-2. vercel.com -> Add New Project -> repo import karo (framework: "Other", build command khali).
-3. Settings -> Environment Variables me ye daalo, phir Redeploy karo:
-   - `ADMIN_TOKEN`  : koi lamba random password (min 8 char)
-   - `LASTFM_USER`, `LASTFM_API_KEY` : auto "now playing" ke liye (neeche dekho)
-   - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` : manual status save karne ke liye
-     (Vercel Marketplace -> Upstash Redis, free plan)
+## Features
 
-## 3. Current state kaise kaam karta hai
-- **Auto (phone se connect):** last.fm par free account banao, api key lo (last.fm/api).
-  Fir apna music app Last.fm se jodo:
-  - Spotify: Last.fm Settings -> Applications -> Spotify connect.
-  - YouTube Music: laptop par "Web Scrobbler" browser extension; Android phone par "Pano Scrobbler" app.
-  Jaise hi gaana chalega, site par "Online + Now playing" dikhega. Band hone par "Offline + Last played".
-- **Manual:** `https://TUMHARA-SITE/admin` kholo, token daalo, mode "Manual" chuno, status aur title save karo.
-  Wapas auto karne ke liye mode "Auto" save karo.
-- Agar kuch set nahi hai to site "Offline, Not playing right now" dikhati hai (kuch toota nahi).
+- Six sections: Home, Evidence (projects), Profile, Report (experience), Now (live status) and Contact.
+- Case-file popups for each project, with previous/next navigation and keyboard arrows.
+- Evidence filters (All, AI, Full stack, Frontend) and a "Connect the dots" skill-to-project explorer.
+- Command palette: press `Ctrl/Cmd + K` or `/` to jump anywhere (pages, projects, resume, email, GitHub).
+- Night shift mode with a flashlight that follows the cursor or finger. The choice is remembered.
+- Live status from Discord (through Lanyard): online/idle/do-not-disturb/offline, Spotify track and games.
+- Optional manual status override from a private control page.
+- Resume download, copy-email button, scroll progress line, mobile bottom tab bar.
+- SEO and PWA basics: meta tags, JSON-LD, manifest and icons, custom 404 page.
+- Security headers, including a strict Content Security Policy (see the Security section).
 
-## 4. Local test
-`npx vercel dev` (API ke saath) ya sirf `index.html` browser me kholo (status offline dikhega).
+## Project structure
 
-## 5. Baad me badalna
-Naam, projects, links `index.html` aur `app.js` (P object) me hain. Contact email `index.html` me.
+```
+index.html              page markup and all sections
+styles.css              all styles
+app.js                  routing, popups, command palette, status logic
+api/status.js           serverless function for /api/status
+control-XXXXXXXXXX.html private status control page (secret file name)
+control-XXXXXXXXXX.js   script for the control page
+404.html                "Case not found" page
+vercel.json             security headers and clean URLs
+.vercelignore           files that must not be deployed (README, env example)
+manifest.webmanifest    PWA manifest
+robots.txt              crawler rules
+.well-known/security.txt  security contact
+assets/                 images, resume PDF and icons
+```
 
-## 6. Features (v2)
-- Command palette: `Ctrl/Cmd + K` ya `/` dabao, kahin bhi jump karo (pages, case files, resume, email, GitHub).
-- Night shift: nav me "Night" button, cursor ke saath flashlight chalti hai. Choice yaad rehti hai.
-- Evidence filters (All, AI, Full stack, Frontend), case file me Previous/Next aur arrow keys.
-- "Connect the dots": skill dabao, dekho kis project me use hui (sirf resume ke hisaab se).
-- Resume download (`assets/Kundan_Kumar_Thakur_Resume.pdf`), copy-email button, scroll progress line.
-- "Stamp: HIRE ME" (palette me type karo "hire") fun animation.
-- SEO: JSON-LD, meta tags, 404 page, manifest + icons, security headers (`vercel.json`).
-- Deploy ke baad `index.html` me `og:image` ko apne domain ke poore link se badlo, aur chaho to sitemap.xml banao.
+## Customising
 
-## 7. Phone se "Current state" connect karna (step by step)
-**Sabse aasan (5 min): Spotify + Last.fm**
-1. last.fm par free account banao (naya username yaad rakho).
-2. Last.fm -> Settings -> Applications -> Spotify -> Connect. (Spotify phone par chale ya laptop par, scrobble ho jata hai.)
-3. last.fm/api -> "Create an API account" -> API key copy karo.
-4. Vercel -> Project -> Settings -> Environment Variables: `LASTFM_USER` (tumhara username), `LASTFM_API_KEY`, `ADMIN_TOKEN` -> Redeploy.
-5. Gaana chalao. 30 second me site par "Online + Now playing" dikhega.
+- **Text, projects and links:** edit `index.html` and the `P` object in `app.js`.
+- **Images:** put files in `assets/` using these names (webp, jpg or png all work):
+  `me.jpg`, `og.jpg`, and in `assets/projects/`: `deeptrust`, `smart-delivery`, `jarvis`,
+  `cyberpeace-global`, `cyber-challenge`. If a file is missing, a built-in illustration is shown.
+- **Resume:** replace `assets/Kundan_Kumar_Thakur_Resume.pdf`.
+- **Share image:** in `index.html`, set `og:image` to the full URL of your deployed `og.jpg`.
 
-**YouTube Music ke liye**
-- Android phone: Pano Scrobbler app install karo, Last.fm se login, notification access allow karo. Phir YouTube Music ka gaana Last.fm me jata hai.
-- Laptop: Web Scrobbler browser extension (Last.fm se login).
-- iPhone par YouTube Music ke liye koi pakka tareeka mujhe nahi pata; wahan manual mode (neeche) ya Spotify use karo.
+## Run locally
 
-**Manual (kisi bhi phone se):** `https://TUMHARA-SITE/admin` kholo -> token -> Mode "Manual" -> Online, platform, title, link -> Save. "Auto" par wapas aane ke liye mode "Auto" save karo. Manual save ke liye Upstash Redis variables bhi chahiye (section 2).
+Requires Node.js 18 or newer.
 
-## 8. UPDATE: Last.fm API key ab paid hai (Dec 2026)
-Last.fm ne 1 Dec 2026 se NAYI API key ke liye Pro maanga hai. Isliye free raasta: **ListenBrainz**.
-1. listenbrainz.org par free account banao (MusicBrainz login).
-2. Settings me "Connect services" se Spotify jodo; ya Web Scrobbler / Pano Scrobbler me ListenBrainz chuno (token Settings me milta hai).
-3. Vercel env me `LISTENBRAINZ_USER=tumhara-username` daalo, Redeploy.
-Site pehle manual status dekhti hai, phir ListenBrainz, phir Last.fm (agar key ho).
+```bash
+# static pages only (the status panel will show "Offline")
+npx serve .
 
-## 9. Discord se Current state (phone se connect, free, koi backend nahi)
-Ye sabse aasan raasta hai. Discord tumhara status (Online, Idle, Do not disturb, Offline), Spotify ka gaana, aur jo game khel rahe ho wo dikhata hai. Phone par Discord app khula ho to wahi status site par aata hai.
-1. Discord -> User Settings -> Advanced -> Developer Mode ON.
-2. Apni profile par right-click (phone par long-press) -> "Copy User ID".
-3. Lanyard server join karo: https://discord.gg/UrXF2cfJ7F (server me bane rehna, leave mat karna, warna status band).
-4. Spotify dikhana ho to Discord -> Settings -> Connections -> Spotify jodo aur "Display Spotify as your status" ON karo.
-5. `app.js` me `const DISCORD_ID='';` ke andar apna ID paste karo, phir `git push` / redeploy.
-Test: browser me `https://api.lanyard.rest/v1/users/TUMHARA_ID` kholo, `"success": true` aana chahiye.
-Dhyan: ye sabko dikhta hai tum Discord par kya sun/khel rahe ho. Chhupane ke liye Discord status "Invisible" rakho (Offline dikhega), ya Settings -> Activity Privacy se activity band karo.
-Priority: manual (/admin) > Discord > ListenBrainz/Last.fm > Offline. YouTube Music Discord par nahi dikhta; uske liye ListenBrainz ya manual use karo.
+# pages and the API together
+npx vercel dev
+```
 
-## 10. Security (kya kya laga hai aur tumhe kya karna hai)
-Laga hua:
-- Strict CSP + HSTS + X-Frame-Options + nosniff + COOP + Permissions-Policy (`vercel.json`). Sirf apni files aur Google Fonts / Lanyard / Spotify-Discord images allowed.
-- API: sirf GET/POST, 4 KB body limit, JSON-only, sab fields sanitize + length limit, URL sirf https, platform whitelist.
-- Admin token: constant-time compare, minimum 16 characters, 5 galat try ke baad 15 minute ka lock (429). Manual status 12 ghante me expire.
-- Koi database / login / user input server par nahi, zero npm dependencies. Contact form sirf mailto hai.
-- Bahar se aane wala data (gaane ka naam, image URL) sirf `textContent` ya allow-listed host se lagta hai.
-Tumhe karna hai:
-1. GitHub, Vercel, Discord, Upstash par 2FA ON karo; sabka password alag aur lamba rakho.
-2. `ADMIN_TOKEN` kam se kam 16 random characters ka rakho. Kabhi GitHub par mat daalo. Leak ho to Vercel me badal ke Redeploy.
-3. Vercel -> Settings -> Deployment Protection ON rakho (preview links public nahi honge). GitHub repo me Dependabot + Secret scanning ON karo.
-4. Deploy ke baad browser me F12 -> Console dekho. "Refused to load..." likha aaye to CSP kisi cheez ko rok raha hai, wo line mujhe bhejo.
-5. https://securityheaders.com aur https://observatory.mozilla.org par apni site scan karo.
-Sach: "100% secure" kuch nahi hota. Ye site ka attack surface bahut chhota rakhta hai, par asli khatra aksar leaked password / hacked account hota hai.
+Open http://localhost:3000. On Windows CMD, copy the env example with `copy .env.example .env`.
+
+## Deploy to Vercel
+
+1. Push the project to a GitHub repository.
+2. On vercel.com choose **Add New, Project**, import the repository, set the framework to **Other** and leave the build command empty.
+3. Add the environment variables below, then redeploy.
+
+Or deploy from the terminal:
+
+```bash
+npx vercel          # preview deployment
+npx vercel --prod   # production deployment
+```
+
+A new environment variable only takes effect after a new deployment.
+
+### Environment variables
+
+| Name | Required | Purpose |
+|---|---|---|
+| `ADMIN_TOKEN` | For the control page | Long random password (at least 16 characters). |
+| `UPSTASH_REDIS_REST_URL` | For manual status | Upstash Redis REST URL (free plan is enough). |
+| `UPSTASH_REDIS_REST_TOKEN` | For manual status | Upstash Redis REST token. |
+
+Generate a strong token with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
+```
+
+The site works without any variables. The status panel then relies on Discord only.
+
+## Live status ("Current state")
+
+The status shown on the Now page comes from these sources, in this order:
+
+1. **Manual override**, set on the private control page (expires after 12 hours).
+2. **Discord**, read through the free Lanyard API.
+3. Otherwise: "Offline, not playing right now".
+
+### Connect Discord
+
+1. In Discord, open Settings, Advanced and turn on **Developer Mode**.
+2. Open your own profile and choose **Copy User ID**.
+3. Join the Lanyard server and stay in it: https://discord.gg/UrXF2cfJ7F
+4. For Spotify: Settings, Connections, connect Spotify and enable **Display Spotify as your status**.
+5. Open `app.js` and set your ID: `const DISCORD_ID='YOUR_ID';`
+6. Redeploy.
+
+Check it in a browser: `https://api.lanyard.rest/v1/users/YOUR_ID` should return `"success": true`.
+
+### Known limitations
+
+- Lanyard can only report what Discord shares. In testing, Spotify was reported when Discord was open in a desktop or web client, but not when only the phone app was online. This comes from Discord, not from the site.
+- YouTube and YouTube Music are not shown by Discord on any device.
+- Discord on a phone goes idle or offline shortly after you leave the app.
+- Your Discord activity is visible to every visitor. To hide it, set your Discord status to Invisible or restrict activity in Discord's privacy settings.
+
+### Manual control page
+
+The control page lets you set Online/Offline, platform, title, artist and link by hand, for example from your phone. It lives at a secret file name (`control-XXXXXXXXXX.html`). Do not publish that name, and do not write it in any public file. It shows only a lock screen until the server accepts your `ADMIN_TOKEN`. Saving needs the Upstash variables above.
+
+## Security
+
+Included:
+
+- Content Security Policy, HSTS, `X-Frame-Options`, `nosniff`, COOP and Permissions-Policy (in `vercel.json`). Only the site's own files, Google Fonts, Lanyard and the Spotify and Discord image hosts are allowed.
+- API: only `GET` and `POST`, 4 KB body limit, JSON only, every field sanitised and length-limited, links must be `https`, platform names are whitelisted.
+- Admin token: constant-time comparison, at least 16 characters, and a 15-minute lock after 5 wrong attempts (the lock is only reliable with Upstash configured).
+- No cookies, accounts or user data are stored. The contact form only opens your email app.
+- Data shown from outside sources is written as plain text, or loaded only from allow-listed hosts.
+
+Your checklist:
+
+1. Turn on two-factor authentication for GitHub, Vercel, Discord and Upstash.
+2. Keep `ADMIN_TOKEN` secret and never commit `.env`. If it leaks, change it in Vercel and redeploy.
+3. Keep Vercel Deployment Protection on, and enable Dependabot and secret scanning on the GitHub repository.
+4. After deploying, open the browser console. A message starting with "Refused to load" means the Content Security Policy blocked something.
+5. Scan the live site with securityheaders.com, observatory.mozilla.org and ssllabs.com/ssltest.
+
+No website is perfectly secure. This setup keeps the attack surface small, but leaked passwords and hijacked accounts remain the biggest risk.
+
+## Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| Status always shows Offline | `DISCORD_ID` is set in `app.js`, you are still in the Lanyard server, and the Lanyard URL returns `"success": true`. |
+| Lanyard says `user_not_monitored` | Join the Lanyard server with the same account as the ID, or the ID is wrong. |
+| Link preview shows no image | `og:image` must be a full `https://` URL of the deployed `og.jpg`. Add `?v=2` to the link to bypass the cache. |
+| Control page says "Wrong token" | The value must exactly match `ADMIN_TOKEN` in Vercel, and the site must be redeployed after changing it. |
+| "Could not save" in the control page | The two Upstash variables are missing. |
+| New environment variable has no effect | Redeploy with `npx vercel --prod`. |
+
+## Credits
+
+Built by Kundan Kumar Thakur. Fonts: Special Elite, Caveat (Google Fonts). Presence data: Lanyard.

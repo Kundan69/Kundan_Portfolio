@@ -44,7 +44,6 @@ function fromLanyard(d){
   const o={online:on,label:DL[st]||(on?'Online':'Offline'),source:'discord',platform:'Discord',title:'',artist:'',url:'',art:''};
   if(sp){o.platform='Spotify';o.title=sp.song||'';o.artist=sp.artist||'';o.art=sp.album_art_url||'';o.url=sp.track_id?'https://open.spotify.com/track/'+sp.track_id:''}
   else if(act){o.title='Playing '+act.name;o.artist=act.details||act.state||''}
-  else if(apiS&&apiS.title){o.platform=apiS.platform;o.title=apiS.title;o.artist=apiS.artist||'';o.url=apiS.url||'';o.when=apiS.when||null}
   return o}
 async function poll(){
   apiS=null;let man=null;

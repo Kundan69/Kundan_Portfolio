@@ -45,33 +45,6 @@ async function addFail(ip) {
   if (!e || now - e.t > WINDOW_S * 1000) mem.set(k, { n: 1, t: now }); else e.n++;
 }
 
-async function listenbrainz() {
-  const u = process.env.LISTENBRAINZ_USER;
-  if (!u) return null;
-  try {
-    const base = 'https://api.listenbrainz.org/1/user/' + encodeURIComponent(u);
-    const mk = (l, now) => ({ online: now, platform: 'Music', title: clean(l.track_metadata && l.track_metadata.track_name, 120), artist: clean(l.track_metadata && l.track_metadata.artist_name, 120), url: '', when: !now && l.listened_at ? Number(l.listened_at) * 1000 : null, source: 'listenbrainz' });
-    const n = await (await tf(base + '/playing-now')).json();
-    const p = n.payload && n.payload.listens && n.payload.listens[0];
-    if (p) return mk(p, true);
-    const r = await (await tf(base + '/listens?count=1')).json();
-    const l = r.payload && r.payload.listens && r.payload.listens[0];
-    return l ? mk(l, false) : null;
-  } catch (e) { return null; }
-}
-async function lastfm() {
-  const u = process.env.LASTFM_USER, k = process.env.LASTFM_API_KEY;
-  if (!u || !k) return null;
-  try {
-    const j = await (await tf('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=' + encodeURIComponent(u) + '&api_key=' + encodeURIComponent(k) + '&format=json&limit=1')).json();
-    const t = j.recenttracks && j.recenttracks.track, tr = Array.isArray(t) ? t[0] : t;
-    if (!tr) return null;
-    const now = !!(tr['@attr'] && tr['@attr'].nowplaying === 'true');
-    const url = clean(tr.url, 300);
-    return { online: now, platform: 'Music', title: clean(tr.name, 120), artist: clean(tr.artist && (tr.artist['#text'] || tr.artist.name), 120), url: /^https:\/\//.test(url) ? url : '', when: !now && tr.date ? Number(tr.date.uts) * 1000 : null, source: 'lastfm' };
-  } catch (e) { return null; }
-}
-
 function send(res, code, obj, extra) {
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -102,7 +75,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method_not_allowed' }, { Allow: 'GET, POST, OPTIONS' });
   const manual = await rGet();
   const live = manual && manual.mode === 'manual' && Date.now() - Number(manual.updated || 0) < MANUAL_TTL_MS;
-  let out = live ? { online: !!manual.online, platform: clean(manual.platform, 20), title: clean(manual.title, 120), artist: clean(manual.artist, 120), url: clean(manual.url, 300), source: 'manual' } : ((await listenbrainz()) || (await lastfm()));
+  let out = live ? { online: !!manual.online, platform: clean(manual.platform, 20), title: clean(manual.title, 120), artist: clean(manual.artist, 120), url: clean(manual.url, 300), source: 'manual' } : null;
   if (!out) out = { online: false, platform: 'Music', title: 'Not playing right now', artist: '', url: '', source: 'none' };
   send(res, 200, out, { 'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=30' });
 };
