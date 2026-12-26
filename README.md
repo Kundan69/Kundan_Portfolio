@@ -6,7 +6,8 @@ A single-page portfolio themed as a detective case file: a cork board, polaroid 
 
 ## Features
 
-- Six sections: Home, Evidence (projects), Profile, Report (experience), Now (live status) and Contact.
+- One scrollable page with six sections (Home, Evidence, Profile, Report, Now, Contact). The navbar scrolls to a section and highlights the one you are reading.
+- Internship certificate (preview image and PDF) in the Report section.
 - Case-file popups for each project, with previous/next navigation and keyboard arrows.
 - Evidence filters (All, AI, Full stack, Frontend) and a "Connect the dots" skill-to-project explorer.
 - Command palette: press `Ctrl/Cmd + K` or `/` to jump anywhere (pages, projects, resume, email, GitHub).
@@ -22,7 +23,9 @@ A single-page portfolio themed as a detective case file: a cork board, polaroid 
 ```
 index.html              page markup and all sections
 styles.css              all styles
+config.js               your Discord ID (the only setting)
 app.js                  routing, popups, command palette, status logic
+labs.js                 status island, chat, draggable board, skill tree, sound, cat
 api/status.js           serverless function for /api/status
 control-XXXXXXXXXX.html private status control page (secret file name)
 control-XXXXXXXXXX.js   script for the control page
@@ -103,7 +106,7 @@ The status shown on the Now page comes from these sources, in this order:
 2. Open your own profile and choose **Copy User ID**.
 3. Join the Lanyard server and stay in it: https://discord.gg/UrXF2cfJ7F
 4. For Spotify: Settings, Connections, connect Spotify and enable **Display Spotify as your status**.
-5. Open `app.js` and set your ID: `const DISCORD_ID='YOUR_ID';`
+5. Open `config.js` and set your ID: `window.KKT={discordId:'YOUR_ID'};`
 6. Redeploy.
 
 Check it in a browser: `https://api.lanyard.rest/v1/users/YOUR_ID` should return `"success": true`.

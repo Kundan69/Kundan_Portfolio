@@ -48,7 +48,7 @@
    ]
   },
   {
-   "source": "/control-651ace0d0d",
+   "source": "/control-(.*)",
    "headers": [
     {
      "key": "Cache-Control",
